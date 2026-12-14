@@ -365,13 +365,18 @@ function rotationDays(names, fromKey, toKey, startIndex = 0, skipSundays = false
 const isSunday = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).getDay() === 0; };
 const SUNDAY_RULE_FROM = "9999-12-31"; // no leadership picks in this union: every day goes to the rotation
 // Starting schedule: the cycle from its start on Mon 7 Dec 2026 to the end of January 2027 (30 Nov–6 Dec left empty)
-const SEED = rotationDays(REGULARS, CYCLE_START, "2027-01-31");
+const SEED_V3 = rotationDays(REGULARS, CYCLE_START, "2027-01-31");
+// 7–20 Dec 2026 were changed by hand; from Mon 21 Dec the cycle runs on unchanged
+const DEC_7_20 = ["MechantCourtois", "Sanji", "Leoya-SABO", "Peiii", "Teppie", "☬ⓋⒺⓃⓄⓂ☬", "Kagoon",
+  "Kagoon", "마노", "Sanji", "Monkey.D.Bou", "～CBA¥ABC～", "AdamBlue-Brook", "헤헤헿ㅎ헤"];
+const SEED = { ...SEED_V3, ...rotationDays(DEC_7_20, "2026-12-07", "2026-12-20") };
 // earlier plans, used to update days nobody has edited by hand: OLD_SEEDS[v - 1] is the plan of version v
 const OLD_SEEDS = [
   rotationDays(REGULARS, "2026-11-30", "2027-01-31"),                                                      // v1: cycle from 30 Nov
-  { ...rotationDays(REGULARS, "2026-11-30", "2026-12-06"), ...rotationDays(REGULARS, CYCLE_START, "2027-01-31") } // v2: 30 Nov–6 Dec kept, cycle from 7 Dec
+  { ...rotationDays(REGULARS, "2026-11-30", "2026-12-06"), ...rotationDays(REGULARS, CYCLE_START, "2027-01-31") }, // v2: 30 Nov–6 Dec kept, cycle from 7 Dec
+  SEED_V3 // v3: 30 Nov–6 Dec empty, cycle from 7 Dec
 ];
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 // a leadership pick is whoever is set on a Sunday from 18 Oct on
 const isPickDay = k => isSunday(k) && k >= SUNDAY_RULE_FROM;
 const regularDays = () => Object.keys(store.days).filter(k => !isPickDay(k));
